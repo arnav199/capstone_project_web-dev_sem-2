@@ -1,62 +1,62 @@
-# Spotlight Hub Presentation
+# Entertainment Hub Presentation
 
 ## Slide 1: Title
-- Project name: Spotlight Hub
+- Project name: Entertainment Hub
 - Domain: Entertainment
-- Tagline: A live TV discovery dashboard with dark mode and smart filtering
+- Tagline: A simple React and JavaScript project for browsing TV shows
 
-Speaker note: Introduce the project as a polished entertainment dashboard built to satisfy the capstone requirements while staying easy to deploy.
+Speaker note: Introduce the project as a simple student-made TV show browser.
 
 ## Slide 2: Problem Statement
-- Entertainment content moves fast
-- Users need an easy way to browse, search, and sort titles
-- A good demo should show live data, not static placeholders
+- TV shows are many, so it is hard to find one quickly
+- A user needs search and filter options
+- Live data makes the project feel more useful
 
-Speaker note: Explain that the project solves discovery and presentation of live media data in one responsive interface.
+Speaker note: Explain that this project helps users browse TV show data in one place.
 
 ## Slide 3: Core Features
-- Dark mode with saved preference
-- Search across title, summary, genre, status, and platform
+- Dark mode
+- Search box
 - Genre and status filters
-- Sort by featured, rating, name, or premiere date
+- Sort options
 - Auto refresh every 60 seconds
 
-Speaker note: Walk through each advanced feature and show how they work together without breaking the layout.
+Speaker note: Walk through the main features one by one.
 
 ## Slide 4: Data Source
 - Public TVMaze API
-- Two pages of entertainment data combined into one catalog
-- No API key required
+- No API key needed
+- Easy to use for a student project
 
-Speaker note: Mention why TVMaze was chosen: fast setup, no secrets, and easy deployment on Netlify.
+Speaker note: Mention that TVMaze is simple and free to use.
 
 ## Slide 5: UI and UX
-- Cinematic hero section
-- Metrics cards for quick project context
-- Responsive grid of content cards
+- Simple hero section
+- Small info cards
+- Responsive show cards
 - Loading, empty, and error states
 
-Speaker note: Highlight the design choices that make the project feel intentional instead of like a starter template.
+Speaker note: Highlight that the app is clean and easy to use.
 
 ## Slide 6: Technical Architecture
-- Vite + React + TypeScript
-- Typed API normalization layer
-- State-driven filtering and sorting
-- Theme preference stored in localStorage
+- Vite + React + JavaScript
+- API helper for TVMaze
+- State for search and filters
+- Theme saved in localStorage
 
-Speaker note: Keep this section practical. Focus on how the data flows from the API into the UI.
+Speaker note: Explain how data comes from the API and goes into the UI.
 
 ## Slide 7: Deployment
 - Build command: `npm run build`
 - Publish directory: `dist`
-- Netlify deployment from GitHub
+- Can be deployed on Netlify
 
-Speaker note: Explain the static deployment path and why it is reliable for the project scope.
+Speaker note: Explain that this is a simple static deployment.
 
 ## Slide 8: Closing
-- Entertainment domain: complete
-- Advanced features: complete
-- Deployment-ready: complete
+- Entertainment project done
+- Features added
+- Ready to show in class
 - Questions
 
-Speaker note: End with the value of the finished product and offer to answer questions about the implementation.
+Speaker note: End the presentation and invite questions.

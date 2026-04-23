@@ -1,81 +1,57 @@
-# React + TypeScript + Vite
+# Entertainment Hub
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Entertainment Hub is a simple React and JavaScript project made for my B.Tech CSE first-year capstone. It uses the public TVMaze API to show TV shows in a neat dashboard with dark mode, search, filters, sorting, and auto refresh.
 
-Currently, two official plugins are available:
+## What it does
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Shows live TV show data from TVMaze.
+- Lets you search shows by name, summary, genre, status, or platform.
+- Gives filter options for genre and status.
+- Lets you sort the list by rating, name, or premiere date.
+- Supports dark mode and saves the theme choice in the browser.
+- Refreshes the data every 60 seconds.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- JavaScript
+- Vite
+- TVMaze public API
 
-## Expanding the ESLint configuration
+## How to run
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. Install packages:
 
-```js
-export default defineConfig([
-  # Spotlight Hub
+```bash
+npm install
+```
 
-  Spotlight Hub is a single-page entertainment dashboard built for the entertainment domain. It uses the public TVMaze API to display a live catalog of TV titles with the requested advanced features:
+2. Start the project:
 
-  - Dark mode with a persisted user preference.
-  - Search, genre filter, status filter, and sort controls.
-  - Automatic data refresh every 60 seconds to keep the catalog current.
-  - Responsive, polished card-based UI with loading, empty, and error states.
+```bash
+npm run dev
+```
 
-  ## Tech Stack
+3. Build for production:
 
-  - React 19
-  - TypeScript
-  - Vite
-  - TVMaze public API
-  - Netlify-ready static deployment
+```bash
+npm run build
+```
 
-  ## Local Development
+## Deployment
 
-  1. Install dependencies.
+- Build command: `npm run build`
+- Publish folder: `dist`
+- This project is ready for Netlify.
 
-  ```bash
-  npm install
-  ```
+## Project files
 
-  2. Start the development server.
+- `src/App.jsx` has the main dashboard UI and logic.
+- `src/api/tvmaze.js` handles the TVMaze API data.
+- `src/main.jsx` starts the React app.
+- `src/App.css` and `src/index.css` handle the styling.
+- `presentation.md` has the presentation outline.
 
-  ```bash
-  npm run dev
-  ```
+## Presentation
 
-  3. Open the local URL printed by Vite.
-
-  ## Build
-
-  ```bash
-  npm run build
-  ```
-
-  ## Deployment on Netlify
-
-  1. Connect the GitHub repository to Netlify.
-  2. Set the build command to `npm run build`.
-  3. Set the publish directory to `dist`.
-  4. Deploy the site and copy the final URL into your submission.
-
-  ## Project Structure
-
-  - `src/App.tsx` contains the main dashboard logic, data fetching, filters, and theme toggle.
-  - `src/api/tvmaze.ts` loads and normalizes the entertainment data.
-  - `src/types.ts` stores the shared TypeScript types.
-  - `src/App.css` and `src/index.css` define the visual system and responsive layout.
-  - `presentation.md` contains the slide outline for the project demo.
-
-  ## Presentation
-
-  See [presentation.md](presentation.md) for the slide-by-slide presentation outline.
-
-  ## Notes
-
-  - The app uses polling instead of a websocket backend so it remains simple to host on Netlify.
-  - The project currently uses a public API with no secret keys, which makes review and deployment easier.
+See [presentation.md](presentation.md) for the short presentation outline.

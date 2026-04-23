@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { loadEntertainmentCatalog } from './api/tvmaze'
+import { loadEntertainmentCatalog } from './api/tvmaze.js'
 import './App.css'
-import type { EntertainmentItem, SortOption } from './types'
 
 const THEME_STORAGE_KEY = 'spotlight-theme'
 const REFRESH_INTERVAL_MS = 60_000
 
 function App() {
-  const [catalog, setCatalog] = useState<EntertainmentItem[]>([])
+  const [catalog, setCatalog] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
   const [genreFilter, setGenreFilter] = useState('All genres')
   const [statusFilter, setStatusFilter] = useState('All statuses')
-  const [sortOption, setSortOption] = useState<SortOption>('featured')
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+  const [sortOption, setSortOption] = useState('featured')
+  const [theme, setTheme] = useState(() => {
     if (typeof window === 'undefined') {
       return 'dark'
     }
@@ -26,8 +25,8 @@ function App() {
   })
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
+  const [error, setError] = useState(null)
+  const [lastUpdated, setLastUpdated] = useState(null)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -37,7 +36,7 @@ function App() {
   useEffect(() => {
     let active = true
 
-    const syncCatalog = async (showLoadingState: boolean) => {
+    const syncCatalog = async (showLoadingState) => {
       if (showLoadingState) {
         setLoading(true)
       } else {
@@ -60,10 +59,7 @@ function App() {
           return
         }
 
-        const message =
-          fetchError instanceof Error
-            ? fetchError.message
-            : 'We could not load the entertainment feed.'
+        const message = fetchError instanceof Error ? fetchError.message : 'Failed to load shows.'
         setError(message)
       } finally {
         if (active) {
@@ -86,7 +82,7 @@ function App() {
   }, [])
 
   const genreOptions = useMemo(() => {
-    const genres = new Set<string>()
+    const genres = new Set()
 
     for (const show of catalog) {
       for (const genre of show.genres) {
@@ -98,25 +94,16 @@ function App() {
   }, [catalog])
 
   const statusOptions = useMemo(() => {
-    const statuses = new Set<string>(catalog.map((show) => show.status))
+    const statuses = new Set(catalog.map((show) => show.status))
 
-    return [
-      'All statuses',
-      ...Array.from(statuses).sort((left, right) => left.localeCompare(right)),
-    ]
+    return ['All statuses', ...Array.from(statuses).sort((left, right) => left.localeCompare(right))]
   }, [catalog])
 
   const visibleCatalog = useMemo(() => {
     const normalizedTerm = searchTerm.trim().toLowerCase()
 
     const filteredShows = catalog.filter((show) => {
-      const searchableText = [
-        show.name,
-        show.summary,
-        show.genres.join(' '),
-        show.platform,
-        show.status,
-      ]
+      const searchableText = [show.name, show.summary, show.genres.join(' '), show.platform, show.status]
         .join(' ')
         .toLowerCase()
 
@@ -146,12 +133,7 @@ function App() {
           return rightYear - leftYear || left.name.localeCompare(right.name)
         case 'featured':
         default:
-          return (
-            rightRating - leftRating ||
-            rightUpdated - leftUpdated ||
-            rightYear - leftYear ||
-            left.name.localeCompare(right.name)
-          )
+          return rightRating - leftRating || rightUpdated - leftUpdated || rightYear - leftYear || left.name.localeCompare(right.name)
       }
     })
 
@@ -159,7 +141,7 @@ function App() {
   }, [catalog, genreFilter, searchTerm, sortOption, statusFilter])
 
   const stats = useMemo(() => {
-    const topGenreMap = new Map<string, number>()
+    const topGenreMap = new Map()
 
     for (const show of catalog) {
       for (const genre of show.genres) {
@@ -183,7 +165,7 @@ function App() {
         minute: '2-digit',
         second: '2-digit',
       }).format(lastUpdated)
-    : 'Waiting for the first refresh'
+    : 'No data yet'
 
   const handleManualRefresh = async () => {
     setRefreshing(true)
@@ -194,10 +176,7 @@ function App() {
       setCatalog(items)
       setLastUpdated(new Date())
     } catch (fetchError) {
-      const message =
-        fetchError instanceof Error
-          ? fetchError.message
-          : 'We could not load the entertainment feed.'
+      const message = fetchError instanceof Error ? fetchError.message : 'Failed to load shows.'
       setError(message)
     } finally {
       setRefreshing(false)
@@ -212,17 +191,17 @@ function App() {
 
       <header className="hero-panel">
         <div className="hero-copy">
-          <p className="eyebrow">Entertainment domain</p>
-          <h1>Spotlight Hub</h1>
+          <p className="eyebrow">TV Browser</p>
+          <h1>Entertainment Hub</h1>
           <p className="hero-description">
-            A live entertainment board for exploring television titles with dark mode,
-            smart search, genre and status filters, sort controls, and automatic data refresh.
+            A simple React and JavaScript project made to browse TV shows from TVMaze. It includes dark mode,
+            search, filters, sorting, and auto refresh.
           </p>
 
           <div className="hero-chips" aria-label="Project highlights">
             <span>Dark mode</span>
-            <span>Search + filter + sort</span>
-            <span>Auto refresh every 60s</span>
+            <span>Search & filter</span>
+            <span>Auto refresh</span>
           </div>
         </div>
 
@@ -234,37 +213,32 @@ function App() {
           >
             {theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           </button>
-          <button
-            className="action-button action-button--solid"
-            type="button"
-            onClick={handleManualRefresh}
-            disabled={refreshing}
-          >
-            {refreshing ? 'Refreshing library...' : 'Refresh now'}
+          <button className="action-button action-button--solid" type="button" onClick={handleManualRefresh} disabled={refreshing}>
+            {refreshing ? 'Refreshing data...' : 'Refresh data'}
           </button>
         </div>
       </header>
 
       <section className="stats-grid" aria-label="Catalog metrics">
         <article className="stat-card">
-          <span className="stat-label">Titles loaded</span>
+          <span className="stat-label">Total shows</span>
           <strong>{loading ? '—' : stats.totalTitles.toLocaleString()}</strong>
-          <p>Entertainment entries pulled from the public TVMaze feed.</p>
+          <p>Shows loaded from the TVMaze API.</p>
         </article>
         <article className="stat-card">
-          <span className="stat-label">Visible now</span>
+          <span className="stat-label">Matching shows</span>
           <strong>{loading ? '—' : stats.visibleTitles.toLocaleString()}</strong>
-          <p>Titles that match your search, filter, and sort choices.</p>
+          <p>Shows matching your search and filters.</p>
         </article>
         <article className="stat-card">
-          <span className="stat-label">Genres available</span>
+          <span className="stat-label">Genres</span>
           <strong>{loading ? '—' : stats.genreCount.toLocaleString()}</strong>
-          <p>Genre choices generated directly from the live catalog.</p>
+          <p>Genre options made from the live data.</p>
         </article>
         <article className="stat-card">
           <span className="stat-label">Top genre</span>
           <strong>{loading ? '—' : stats.topGenre}</strong>
-          <p>Most common category in the current entertainment snapshot.</p>
+          <p>The most common genre in the list.</p>
         </article>
       </section>
 
@@ -282,11 +256,7 @@ function App() {
 
         <div className="control-group">
           <label htmlFor="genre">Genre</label>
-          <select
-            id="genre"
-            value={genreFilter}
-            onChange={(event) => setGenreFilter(event.target.value)}
-          >
+          <select id="genre" value={genreFilter} onChange={(event) => setGenreFilter(event.target.value)}>
             {genreOptions.map((genre) => (
               <option key={genre} value={genre}>
                 {genre}
@@ -297,11 +267,7 @@ function App() {
 
         <div className="control-group">
           <label htmlFor="status">Status</label>
-          <select
-            id="status"
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-          >
+          <select id="status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
             {statusOptions.map((status) => (
               <option key={status} value={status}>
                 {status}
@@ -312,11 +278,7 @@ function App() {
 
         <div className="control-group">
           <label htmlFor="sort">Sort by</label>
-          <select
-            id="sort"
-            value={sortOption}
-            onChange={(event) => setSortOption(event.target.value as SortOption)}
-          >
+          <select id="sort" value={sortOption} onChange={(event) => setSortOption(event.target.value)}>
             <option value="featured">Featured</option>
             <option value="rating-desc">Rating: High to low</option>
             <option value="rating-asc">Rating: Low to high</option>
@@ -329,29 +291,22 @@ function App() {
       <section className="catalog-panel">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">Live catalog</p>
-            <h2>Explore the current entertainment snapshot</h2>
+            <p className="eyebrow">Live list</p>
+            <h2>Browse the shows</h2>
           </div>
           <p className="panel-status" aria-live="polite">
-            {refreshing
-              ? 'Refreshing the feed...'
-              : error
-                ? 'An update failed, but the current catalog stays visible.'
-                : `Last refreshed at ${lastUpdatedLabel}`}
+            {refreshing ? 'Refreshing the list...' : error ? 'Something went wrong, but the last data is still shown.' : `Last updated: ${lastUpdatedLabel}`}
           </p>
         </div>
 
         {loading ? (
           <div className="state-card">
-            <h3>Loading the entertainment feed</h3>
-            <p>
-              Pulling live titles from TVMaze so the search, filter, sort, and refresh actions have real
-              data.
-            </p>
+            <h3>Loading shows...</h3>
+            <p>Getting show data from TVMaze.</p>
           </div>
         ) : error ? (
           <div className="state-card state-card--error" role="alert">
-            <h3>We hit a refresh problem</h3>
+            <h3>Failed to load shows</h3>
             <p>{error}</p>
             <button className="action-button action-button--solid" type="button" onClick={handleManualRefresh}>
               Try again
@@ -359,8 +314,8 @@ function App() {
           </div>
         ) : visibleCatalog.length === 0 ? (
           <div className="state-card">
-            <h3>No titles matched the current filters</h3>
-            <p>Try a broader search, clear the genre or status filter, or switch the sort order.</p>
+            <h3>No shows found</h3>
+            <p>Try changing the search text or clear the filters.</p>
           </div>
         ) : (
           <div className="show-grid">
@@ -409,10 +364,8 @@ function App() {
       </section>
 
       <footer className="footer-bar">
-        <p>
-          Built for the entertainment domain with dark mode, search, filters, sort, and periodic data refresh.
-        </p>
-        <p>Auto refresh cadence: 60 seconds.</p>
+        <p>Made with React and JavaScript for a first-year B.Tech CSE project.</p>
+        <p>Auto refresh runs every 60 seconds.</p>
       </footer>
     </main>
   )

@@ -1,12 +1,10 @@
-import type { EntertainmentItem, TvMazeShow } from '../types'
-
 const TVMAZE_BASE_URL = 'https://api.tvmaze.com/shows'
 const TVMAZE_PAGES = [0, 1]
 
 const HTML_TAG_PATTERN = /<[^>]*>/g
 const MULTI_SPACE_PATTERN = /\s+/g
 
-function stripHtml(input: string | null): string {
+function stripHtml(input) {
   if (!input) {
     return 'A short description is not available for this title.'
   }
@@ -21,7 +19,7 @@ function stripHtml(input: string | null): string {
     .trim()
 }
 
-function getPlatform(show: TvMazeShow): string {
+function getPlatform(show) {
   const platform = show.network?.name ?? show.webChannel?.name
 
   if (platform) {
@@ -39,7 +37,7 @@ function getPlatform(show: TvMazeShow): string {
   return 'TVMaze'
 }
 
-function normalizeShow(show: TvMazeShow): EntertainmentItem {
+function normalizeShow(show) {
   return {
     id: show.id,
     name: show.name,
@@ -56,19 +54,19 @@ function normalizeShow(show: TvMazeShow): EntertainmentItem {
   }
 }
 
-async function fetchPage(page: number): Promise<TvMazeShow[]> {
+async function fetchPage(page) {
   const response = await fetch(`${TVMAZE_BASE_URL}?page=${page}`)
 
   if (!response.ok) {
     throw new Error(`TVMaze request failed for page ${page}.`)
   }
 
-  return response.json() as Promise<TvMazeShow[]>
+  return response.json()
 }
 
-export async function loadEntertainmentCatalog(): Promise<EntertainmentItem[]> {
+export async function loadEntertainmentCatalog() {
   const pages = await Promise.all(TVMAZE_PAGES.map((page) => fetchPage(page)))
-  const catalog = new Map<number, EntertainmentItem>()
+  const catalog = new Map()
 
   for (const show of pages.flat()) {
     if (!catalog.has(show.id)) {
@@ -76,7 +74,5 @@ export async function loadEntertainmentCatalog(): Promise<EntertainmentItem[]> {
     }
   }
 
-  return Array.from(catalog.values()).sort((left, right) =>
-    left.name.localeCompare(right.name),
-  )
+  return Array.from(catalog.values()).sort((left, right) => left.name.localeCompare(right.name))
 }
