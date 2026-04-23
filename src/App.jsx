@@ -11,6 +11,7 @@ function App() {
   const [genreFilter, setGenreFilter] = useState('All genres')
   const [statusFilter, setStatusFilter] = useState('All statuses')
   const [sortOption, setSortOption] = useState('featured')
+  const [selectedShowId, setSelectedShowId] = useState(null)
   const [theme, setTheme] = useState(() => {
     if (typeof window === 'undefined') {
       return 'dark'
@@ -140,6 +141,10 @@ function App() {
     return sortedShows
   }, [catalog, genreFilter, searchTerm, sortOption, statusFilter])
 
+  const selectedShow = useMemo(() => {
+    return catalog.find((show) => show.id === selectedShowId) ?? null
+  }, [catalog, selectedShowId])
+
   const stats = useMemo(() => {
     const topGenreMap = new Map()
 
@@ -183,6 +188,28 @@ function App() {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    if (!selectedShow) {
+      return undefined
+    }
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setSelectedShowId(null)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [selectedShow])
 
   return (
     <main className="app-shell">
@@ -324,7 +351,20 @@ function App() {
               const ratingLabel = show.rating ? show.rating.toFixed(1) : 'No rating yet'
 
               return (
-                <article key={show.id} className="show-card">
+                <article
+                  key={show.id}
+                  className="show-card show-card--interactive"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open details for ${show.name}`}
+                  onClick={() => setSelectedShowId(show.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      setSelectedShowId(show.id)
+                    }
+                  }}
+                >
                   <div className="show-card__poster">
                     {show.image ? (
                       <img src={show.image} alt={`${show.name} poster`} loading="lazy" />
@@ -352,9 +392,7 @@ function App() {
                       ))}
                     </div>
 
-                    <a href={show.url} target="_blank" rel="noreferrer" className="show-card__link">
-                      Open on TVMaze
-                    </a>
+                    <span className="show-card__hint">Open details</span>
                   </div>
                 </article>
               )
@@ -367,6 +405,69 @@ function App() {
         <p>Made with React and JavaScript for a first-year B.Tech CSE project.</p>
         <p>Auto refresh runs every 60 seconds.</p>
       </footer>
+
+      {selectedShow ? (
+        <div className="detail-overlay" onClick={() => setSelectedShowId(null)}>
+          <section
+            className="detail-shell"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="show-detail-title"
+            style={{
+              '--detail-backdrop-image': selectedShow.image ? `url("${selectedShow.image}")` : 'none',
+            }}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="detail-copy">
+              <h2 id="show-detail-title" className="sr-only">
+                {selectedShow.name}
+              </h2>
+
+              <div className="detail-head">
+                <div>
+                  <p className="eyebrow">Show details</p>
+                </div>
+
+                <button
+                  type="button"
+                  className="detail-close"
+                  onClick={() => setSelectedShowId(null)}
+                  aria-label="Close show details"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="detail-meta" aria-label={`${selectedShow.name} details`}>
+                <span>{selectedShow.status}</span>
+                <span>{selectedShow.premiered ? new Date(selectedShow.premiered).getFullYear() : 'TBA'}</span>
+                <span>{selectedShow.rating ? selectedShow.rating.toFixed(1) : 'No rating yet'}</span>
+                <span>{selectedShow.platform}</span>
+              </div>
+
+              <p className="detail-summary">{selectedShow.summary}</p>
+
+              <div className="tag-list" aria-label={`${selectedShow.name} genres`}>
+                {selectedShow.genres.length > 0 ? (
+                  selectedShow.genres.map((genre) => (
+                    <span key={genre} className="tag-pill">
+                      {genre}
+                    </span>
+                  ))
+                ) : (
+                  <span className="tag-pill">No genre listed</span>
+                )}
+              </div>
+
+              <div className="detail-actions">
+                <a href={selectedShow.url} target="_blank" rel="noreferrer" className="show-card__link detail-link">
+                  Open on TVMaze
+                </a>
+              </div>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </main>
   )
 }
